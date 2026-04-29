@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es" :class="{ dark: darkMode }">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portafolio personal de Rubi Zero, estudiante de informática y gamer por las noches." />
+  <title>Rubi Zero | Portafolio Personal</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' },
+            accent: '#ef4444',
+            neon: '#8b5cf6',
+            warm: '#f97316'
+          },
+          boxShadow: {
+            soft: '0 20px 60px rgba(15, 23, 42, 0.14)',
+            glow: '0 0 0 1px rgba(59,130,246,0.18), 0 22px 60px rgba(59,130,246,0.16)'
+          },
+          keyframes: {
+            floaty: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-10px)' } },
+            drift: { '0%,100%': { transform: 'translate(0px,0px)' }, '50%': { transform: 'translate(10px,-8px)' } }
+          },
+          animation: {
+            floaty: 'floaty 6s ease-in-out infinite',
+            drift: 'drift 7s ease-in-out infinite'
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(239,68,68,0.10), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(139,92,246,0.10), transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+    .dark body {
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.16), transparent 26%),
+        radial-gradient(circle at top right, rgba(239,68,68,0.12), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(139,92,246,0.14), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+    }
+    .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); background: rgba(255,255,255,0.75); }
+    .dark .glass { background: rgba(15, 23, 42, 0.72); }
+    .section-border { border: 1px solid rgba(148, 163, 184, 0.20); }
+    .dark .section-border { border-color: rgba(148, 163, 184, 0.18); }
+    .text-balance { text-wrap: balance; }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(148,163,184,0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.10) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .section-title {
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 transition-colors duration-300">
+  <div id="app" class="min-h-screen">
+    <header class="sticky top-0 z-50 border-b border-slate-200/70 dark:border-slate-800/70 bg-white/75 dark:bg-slate-950/65 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="h-16 flex items-center justify-between">
+          <a href="#inicio" class="flex items-center gap-3 font-semibold tracking-tight">
+            <span class="h-10 w-10 rounded-2xl bg-gradient-to-br from-brand-600 to-accent text-white grid place-items-center shadow-glow">{{ initials }}</span>
+            <span>
+              <span class="block leading-none">{{ profile.name }}</span>
+              <span class="block text-xs text-slate-500 dark:text-slate-400 font-normal">Portafolio personal</span>
+            </span>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-1 text-sm">
+            <a v-for="item in navItems" :key="item.href" :href="item.href" class="px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">{{ item.label }}</a>
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button @click="toggleTheme" class="inline-flex items-center justify-center h-10 w-10 rounded-xl section-border glass hover:scale-[1.02] transition shadow-sm" :aria-label="darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+              <i :data-lucide="darkMode ? 'sun' : 'moon-star'" class="w-4 h-4"></i>
+            </button>
+            <a href="#contacto" class="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-brand-600 text-white hover:bg-brand-700 transition shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Contacto
+            </a>
+            <button @click="mobileOpen = !mobileOpen" class="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl section-border glass" aria-label="Abrir menú">
+              <i :data-lucide="mobileOpen ? 'x' : 'menu'" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="mobileOpen" class="lg:hidden pb-4">
+          <div class="grid gap-2 pt-2">
+            <a v-for="item in navItems" :key="item.href" :href="item.href" @click="mobileOpen=false" class="px-4 py-3 rounded-2xl section-border glass">{{ item.label }}</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="inicio" class="relative overflow-hidden">
+        <div class="absolute inset-0 grid-bg opacity-40 dark:opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full section-border glass text-sm text-slate-600 dark:text-slate-300 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Estudiante de informática · Gamer por las noches
+              </div>
+
+              <h1 class="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight text-balance">Rubi Zero</h1>
+              <p class="mt-4 text-xl sm:text-2xl font-semibold text-brand-700 dark:text-brand-300 text-balance">Disciplina, tecnología y estilo gamer en una sola presentación.</p>
+              <p class="mt-5 text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-8 text-balance">
+                Soy estudiante de ingeniería en informática, trabajé como ayudante en proyección del cine y logré un trabajo indefinido en Cinépolis. Me gusta aprender, crear y mejorar, tanto en lo técnico como en lo visual.
+              </p>
+
+              <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                <a href="#proyectos" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand-600 text-white hover:bg-brand-700 transition shadow-lg shadow-brand-500/20">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  Ver portafolio
+                </a>
+                <a href="#contacto" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl section-border glass hover:bg-white/90 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  Contactarme
+                </a>
+              </div>
+
+              <div class="mt-8 flex flex-wrap gap-3 text-sm">
+                <span v-for="badge in profile.highlights" :key="badge" class="px-4 py-2 rounded-full bg-white/70 dark:bg-slate-900/70 section-border shadow-sm">{{ badge }}</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="relative animate-floaty">
+                <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-brand-500/20 via-accent/10 to-neon/20 blur-2xl"></div>
+                <div class="relative rounded-[2rem] section-border glass shadow-soft overflow-hidden">
+                  <div class="p-6 sm:p-8 border-b border-slate-200/60 dark:border-slate-800/60">
+                    <div class="flex items-center justify-between gap-4">
+                      <div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Presentación personal</p>
+                        <h2 class="text-2xl font-bold mt-1">{{ profile.name }}</h2>
+                      </div>
+                      <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-brand-600 to-accent grid place-items-center text-white shadow-glow">
+                        <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                      </div>
+                    </div>
+                    <p class="mt-4 text-slate-600 dark:text-slate-300 leading-7">{{ profile.tagline }}</p>
+                  </div>
+
+                  <div class="p-6 sm:p-8 grid gap-4">
+                    <div class="grid grid-cols-2 gap-4">
+                      <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 p-4 section-border">
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Carrera</p>
+                        <p class="mt-2 font-semibold">Ingeniería en informática</p>
+                        <p class="text-sm text-slate-500">En curso</p>
+                      </div>
+                      <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 p-4 section-border">
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Trabajo</p>
+                        <p class="mt-2 font-semibold">Cinépolis</p>
+                        <p class="text-sm text-slate-500">Indefinido</p>
+                      </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-gradient-to-br from-brand-600 via-neon to-accent text-white p-5 shadow-lg">
+                      <p class="text-sm opacity-90">Lo que mejor me representa</p>
+                      <div class="mt-3 flex flex-wrap gap-2">
+                        <span v-for="item in profile.featuredTags" :key="item" class="px-3 py-1 rounded-full bg-white/15 border border-white/15 text-sm">{{ item }}</span>
+                      </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 p-5 section-border">
+                      <p class="text-sm text-slate-500 dark:text-slate-400">Personalidad</p>
+                      <p class="mt-2 font-medium leading-7">Confiable, constante, con energía creativa y un estilo gamer que se nota, pero sin perder lo profesional.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sobre-mi" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-4">
+              <p class="section-title text-brand-600 dark:text-brand-400">Sobre mí</p>
+              <h2 class="mt-3 text-3xl font-bold">Una base de disciplina que también disfruta crear.</h2>
+            </div>
+            <div class="lg:col-span-8">
+              <div class="rounded-[1.75rem] section-border glass shadow-soft p-6 sm:p-8">
+                <p class="text-lg text-slate-700 dark:text-slate-300 leading-8">{{ profile.about }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="logros" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-8">
+            <p class="section-title text-brand-600 dark:text-brand-400">Logros destacados</p>
+            <h2 class="mt-3 text-3xl font-bold">Cosas que muestran mi compromiso.</h2>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5">
+            <article v-for="item in achievements" :key="item.title" class="rounded-[1.5rem] section-border glass shadow-soft p-6 hover:-translate-y-1 transition duration-300">
+              <div class="h-12 w-12 rounded-2xl bg-brand-600/10 text-brand-700 dark:text-brand-300 grid place-items-center">
+                <i :data-lucide="item.icon" class="w-5 h-5"></i>
+              </div>
+              <h3 class="mt-5 text-xl font-semibold">{{ item.title }}</h3>
+              <p class="mt-2 text-slate-600 dark:text-slate-300 leading-7">{{ item.description }}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="educacion" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4">
+              <p class="section-title text-brand-600 dark:text-brand-400">Educación y experiencia</p>
+              <h2 class="mt-3 text-3xl font-bold">Mi camino mezcla estudio, trabajo y crecimiento personal.</h2>
+            </div>
+            <div class="lg:col-span-8">
+              <div class="relative pl-6 sm:pl-8 border-l-2 border-brand-500/30 dark:border-brand-400/30 space-y-6">
+                <div v-for="step in timeline" :key="step.title" class="relative rounded-[1.4rem] section-border glass shadow-soft p-5 sm:p-6">
+                  <div class="absolute -left-[33px] top-6 h-5 w-5 rounded-full bg-brand-600 border-4 border-white dark:border-slate-950"></div>
+                  <p class="text-sm text-brand-600 dark:text-brand-400 font-semibold">{{ step.period }}</p>
+                  <h3 class="mt-1 text-xl font-semibold">{{ step.title }}</h3>
+                  <p class="mt-2 text-slate-600 dark:text-slate-300 leading-7">{{ step.description }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="habilidades" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4">
+              <p class="section-title text-brand-600 dark:text-brand-400">Habilidades</p>
+              <h2 class="mt-3 text-3xl font-bold">Tecnología, edición y enfoque estratégico.</h2>
+              <p class="mt-4 text-slate-600 dark:text-slate-300 leading-7">Estas habilidades resumen mi forma de aprender y trabajar: orden, curiosidad y práctica constante.</p>
+            </div>
+            <div class="lg:col-span-8 grid gap-5">
+              <div v-for="group in skills" :key="group.title" class="rounded-[1.5rem] section-border glass shadow-soft p-6">
+                <div class="flex items-center gap-3">
+                  <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-brand-600 to-accent text-white grid place-items-center">
+                    <i :data-lucide="group.icon" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-xl font-semibold">{{ group.title }}</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ group.subtitle }}</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex flex-wrap gap-3">
+                  <span v-for="skill in group.items" :key="skill.name" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 dark:bg-slate-900/70 section-border">
+                    <i :data-lucide="skill.icon" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
+                    {{ skill.name }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="intereses" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-4">
+              <p class="section-title text-brand-600 dark:text-brand-400">Gustos y personalidad</p>
+              <h2 class="mt-3 text-3xl font-bold">Mis referencias, mis mains y mis favoritos.</h2>
+            </div>
+            <div class="lg:col-span-8 grid md:grid-cols-2 gap-5">
+              <article v-for="interest in interests" :key="interest.title" class="rounded-[1.5rem] section-border glass shadow-soft p-6">
+                <div class="h-11 w-11 rounded-2xl bg-brand-600/10 text-brand-700 dark:text-brand-300 grid place-items-center">
+                  <i :data-lucide="interest.icon" class="w-5 h-5"></i>
+                </div>
+                <h3 class="mt-4 text-xl font-semibold">{{ interest.title }}</h3>
+                <p class="mt-2 text-slate-600 dark:text-slate-300 leading-7">{{ interest.description }}</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="proyectos" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="section-title text-brand-600 dark:text-brand-400">Sección editable</p>
+              <h2 class="mt-3 text-3xl font-bold">Espacio para presumir tus cosas y futuros proyectos.</h2>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 max-w-xl">Aquí puedes dejar proyectos reales, ideas o pruebas visuales. La estructura está lista para que después agregues demo y código.</p>
+          </div>
+
+          <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <article v-for="project in projects" :key="project.title" class="rounded-[1.5rem] section-border glass shadow-soft overflow-hidden flex flex-col">
+              <div class="p-5 border-b border-slate-200/60 dark:border-slate-800/60 bg-gradient-to-br from-brand-500/8 via-accent/8 to-neon/8">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 class="text-xl font-semibold">{{ project.title }}</h3>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ project.subtitle }}</p>
+                  </div>
+                  <div class="h-11 w-11 rounded-2xl bg-brand-600 text-white grid place-items-center shrink-0">
+                    <i :data-lucide="project.icon" class="w-5 h-5"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <p class="text-slate-600 dark:text-slate-300 leading-7">{{ project.description }}</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <span v-for="tech in project.tech" :key="tech" class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900/80 section-border">{{ tech }}</span>
+                </div>
+                <div class="mt-6 grid grid-cols-2 gap-3">
+                  <a :href="project.demo || '#'" :class="project.demo ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition" :aria-disabled="!project.demo" @click="!project.demo && $event.preventDefault()">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    Demo
+                  </a>
+                  <a :href="project.code || '#'" :class="project.code ? 'section-border glass hover:bg-white/80 dark:hover:bg-slate-800' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition" :aria-disabled="!project.code" @click="!project.code && $event.preventDefault()">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    Código
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5">
+              <p class="section-title text-brand-600 dark:text-brand-400">Contacto y redes</p>
+              <h2 class="mt-3 text-3xl font-bold">Dejo este espacio listo para tus redes.</h2>
+              <p class="mt-4 text-slate-600 dark:text-slate-300 leading-7">Más adelante solo tendrás que reemplazar los enlaces por los tuyos. También puedes copiar el correo con un botón.</p>
+
+              <div class="mt-6 rounded-[1.5rem] section-border glass shadow-soft p-6 space-y-4">
+                <a :href="`mailto:${profile.contact.email}`" class="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="mail" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+                  <span>{{ profile.contact.email }}</span>
+                </a>
+                <a :href="profile.contact.github" target="_blank" rel="noreferrer" class="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="github" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+                  <span>{{ profile.contact.githubLabel }}</span>
+                </a>
+                <a :href="profile.contact.linkedin" target="_blank" rel="noreferrer" class="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="briefcase" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+                  <span>{{ profile.contact.linkedinLabel }}</span>
+                </a>
+                <button @click="copyEmail" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-brand-600 text-white hover:bg-brand-700 transition">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  Copiar correo
+                </button>
+                <p class="text-sm text-slate-500 dark:text-slate-400" v-if="copied">Correo copiado al portapapeles.</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <form class="rounded-[1.5rem] section-border glass shadow-soft p-6 sm:p-8 grid gap-4" @submit.prevent>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <label class="grid gap-2">
+                    <span class="text-sm font-medium">Nombre</span>
+                    <input type="text" placeholder="Tu nombre" class="px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-950/40 section-border outline-none focus:ring-2 focus:ring-brand-500" />
+                  </label>
+                  <label class="grid gap-2">
+                    <span class="text-sm font-medium">Correo</span>
+                    <input type="email" placeholder="tu@email.com" class="px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-950/40 section-border outline-none focus:ring-2 focus:ring-brand-500" />
+                  </label>
+                </div>
+                <label class="grid gap-2">
+                  <span class="text-sm font-medium">Asunto</span>
+                  <input type="text" placeholder="Hablemos de una oportunidad" class="px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-950/40 section-border outline-none focus:ring-2 focus:ring-brand-500" />
+                </label>
+                <label class="grid gap-2">
+                  <span class="text-sm font-medium">Mensaje</span>
+                  <textarea rows="6" placeholder="Escribe tu mensaje aquí..." class="px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-950/40 section-border outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                </label>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand-600 text-white hover:bg-brand-700 transition w-fit">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  Enviar mensaje
+                </button>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Este formulario es visual y editable; puedes conectarlo después a Formspree, Netlify Forms o tu backend.</p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+        <p>© {{ new Date().getFullYear() }} {{ profile.name }}. Hecho con Vue 3 por CDN.</p>
+        <p>Azul, rojo y energía gamer.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          darkMode: true,
+          mobileOpen: false,
+          copied: false,
+          navItems: [
+            { label: 'Inicio', href: '#inicio' },
+            { label: 'Sobre mí', href: '#sobre-mi' },
+            { label: 'Logros', href: '#logros' },
+            { label: 'Educación', href: '#educacion' },
+            { label: 'Habilidades', href: '#habilidades' },
+            { label: 'Gustos', href: '#intereses' },
+            { label: 'Proyectos', href: '#proyectos' },
+            { label: 'Contacto', href: '#contacto' }
+          ],
+          profile: {
+            name: 'Rubi Zero',
+            tagline: 'Estudiante de informática y gamer por las noches.',
+            about: 'Soy una persona constante, responsable y con ganas de seguir creciendo. Estudio ingeniería en informática, trabajo como ayudante en proyección del cine y conseguí un trabajo indefinido en Cinépolis. También me interesa crear, editar y comunicar ideas con un estilo moderno y personal.',
+            highlights: ['Ingeniería en informática', 'Ayudante en proyección', 'Trabajo indefinido', 'Perfil gamer'],
+            featuredTags: ['VSCode', 'GitHub', 'Python', 'HTML', 'DaVinci Resolve', 'ScreenWriter', 'Communicator'],
+            contact: {
+              email: 'tu-correo@ejemplo.com',
+              github: '#',
+              githubLabel: 'GitHub por editar',
+              linkedin: '#',
+              linkedinLabel: 'LinkedIn por editar'
+            }
+          },
+          achievements: [
+            { icon: 'badge-check', title: 'Trabajo indefinido en Cinépolis', description: 'Un logro que refleja confianza, responsabilidad y capacidad para sostenerme en un entorno real de trabajo.' },
+            { icon: 'calendar-check-2', title: '100% de asistencia escolar', description: 'Durante varios años mantuve asistencia perfecta, demostrando disciplina, constancia y compromiso con mis metas.' },
+            { icon: 'layers-3', title: 'Herramientas digitales', description: 'Manejo herramientas como VSCode, GitHub, Python, HTML, DaVinci Resolve, ScreenWriter y Communicator.' }
+          ],
+          skills: [
+            { title: 'Desarrollo y tecnología', subtitle: 'Base técnica y aprendizaje continuo', icon: 'code-xml', items: [ { name: 'HTML', icon: 'file-code' }, { name: 'Python', icon: 'braces' }, { name: 'GitHub', icon: 'github' }, { name: 'VSCode', icon: 'terminal-square' } ] },
+            { title: 'Edición y creación', subtitle: 'Contenido visual y comunicación', icon: 'clapperboard', items: [ { name: 'DaVinci Resolve', icon: 'film' }, { name: 'ScreenWriter', icon: 'pen-tool' }, { name: 'Communicator', icon: 'message-square-more' } ] },
+            { title: 'Organización y disciplina', subtitle: 'Hábitos que sostienen resultados', icon: 'target', items: [ { name: 'Constancia', icon: 'check-circle-2' }, { name: 'Responsabilidad', icon: 'shield-check' }, { name: 'Puntualidad', icon: 'clock-3' } ] },
+            { title: 'Videojuegos y enfoque estratégico', subtitle: 'Main picks y estilo de juego', icon: 'gamepad-2', items: [ { name: 'Wrecking Ball', icon: 'swords' }, { name: 'Tracer', icon: 'zap' }, { name: 'Wuyang', icon: 'sparkles' } ] }
+          ],
+          timeline: [
+            { period: 'Escolaridad', title: '100% de asistencia por varios años', description: 'Una etapa importante donde desarrollé disciplina y compromiso desde muy temprano.' },
+            { period: 'Experiencia laboral', title: 'Ayudante en proyección del cine', description: 'Trabajo que me dio experiencia real, responsabilidad y práctica en un entorno operativo.' },
+            { period: 'Crecimiento profesional', title: 'Trabajo indefinido en Cinépolis', description: 'Un logro destacado que muestra confianza, estabilidad y una buena adaptación al trabajo.' },
+            { period: 'Actualidad', title: 'Ingeniería en informática', description: 'Sigo aprendiendo programación, herramientas digitales y nuevas formas de crear contenido y tecnología.' }
+          ],
+          interests: [
+            { icon: 'gamepad-2', title: 'Pokémon favoritos', description: 'Piplup, Oshawott y Palkia son parte de mi estilo y de lo que me gusta mostrar en mi identidad visual.' },
+            { icon: 'crosshair', title: 'Mains de Overwatch', description: 'Wrecking Ball, Tracer y Wuyang representan velocidad, estrategia y adaptación al momento.' },
+            { icon: 'palette', title: 'Creación digital', description: 'Me gusta editar, organizar ideas y construir presentaciones visuales que se vean bien y comuniquen algo real.' },
+            { icon: 'rocket', title: 'Crecimiento futuro', description: 'Quiero seguir creciendo en informática, contenido digital y cualquier oportunidad donde pueda aprender más.' }
+          ],
+          projects: [
+            { title: 'Rubi Zero UI', subtitle: 'Portafolio personal', description: 'Una landing de presentación con identidad gamer, logros, habilidades y contacto editable.', tech: ['Vue 3', 'CDN', 'Tailwind'], icon: 'layout-template', demo: '', code: '' },
+            { title: 'Mini Dashboard', subtitle: 'Panel de progreso', description: 'Espacio para mostrar avances, objetivos o metas personales de forma visual y ordenada.', tech: ['Vue', 'UI', 'Responsive'], icon: 'bar-chart-3', demo: '', code: '' },
+            { title: 'Editor de video', subtitle: 'Flujo creativo', description: 'Sección pensada para organizar piezas de video, ideas y materiales de edición.', tech: ['DaVinci', 'Creatividad', 'Contenido'], icon: 'clapperboard', demo: '', code: '' },
+            { title: 'Landing personal', subtitle: 'Contacto y branding', description: 'Una tarjeta visual para clientes, contactos o reclutadores con CTA claros.', tech: ['Branding', 'Accesibilidad', 'UX'], icon: 'badge-info', demo: '', code: '' }
+          ]
+        };
+      },
+      computed: {
+        initials() {
+          const parts = this.profile.name.trim().split(/\s+/);
+          return parts.slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('') || 'RZ';
+        }
+      },
+      methods: {
+        toggleTheme() {
+          this.darkMode = !this.darkMode;
+          document.documentElement.classList.toggle('dark', this.darkMode);
+          localStorage.setItem('portfolio-theme', this.darkMode ? 'dark' : 'light');
+          this.$nextTick(() => lucide.createIcons());
+        },
+        async copyEmail() {
+          try {
+            await navigator.clipboard.writeText(this.profile.contact.email);
+            this.copied = true;
+            setTimeout(() => (this.copied = false), 1800);
+          } catch (e) {
+            alert('No se pudo copiar el correo.');
+          }
+        }
+      },
+      mounted() {
+        const saved = localStorage.getItem('portfolio-theme');
+        this.darkMode = saved ? saved === 'dark' : true;
+        document.documentElement.classList.toggle('dark', this.darkMode);
+        this.$nextTick(() => lucide.createIcons());
+        window.addEventListener('scroll', () => { this.mobileOpen = false; }, { passive: true });
+      },
+      updated() {
+        lucide.createIcons();
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
